@@ -64,11 +64,18 @@ that often, so it stays awake; this uses about 720 of the plan's 750 free hours 
    repository root.
 3. It asks for `GEMINI_API_KEY` and `APP_PASSWORD`. `SECRET_KEY` is generated for you.
    Optional, later, under the service's **Environment**: `TYPESAFE_API_KEY`, `YT_COOKIES`, `DAILY_JOBS`.
-4. **Apply**. The first build takes a few minutes; the app is then at `https://wait-why.onrender.com`
+4. **Apply**. The first build takes a few minutes; the app is then at `https://wait-why-us.onrender.com`
    (or with a suffix if the name is taken).
 
 Library clips are fetched from YouTube on first use (see "YouTube online"). Clips packed with `pack_clips.py` only
 reach Render if `V9/clips/` is committed, which it is not (it is in `.gitignore`).
+
+Use a **US or EU region** (the blueprint's default is Oregon). Since December 2026 Google's Gemini API refuses
+requests from Render's Singapore region ("User location is not supported").
+
+To move the app to a new server and keep an old link working, set `REDIRECT_TO=https://<new address>` on the old
+service: it then forwards every visitor (same path) and answers only `/healthz` itself, and it does not keep itself
+awake, so it uses almost no free hours.
 
 ## Deploy to a Hugging Face Space (needs PRO)
 

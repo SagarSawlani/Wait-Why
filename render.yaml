@@ -2,7 +2,8 @@
 # Secrets marked sync: false are asked for once, in the dashboard; they are never stored in this repository.
 services:
   - type: web
-    name: wait-why
+    name: wait-why-us
+    region: oregon   # Gemini refuses Render's Singapore region
     runtime: docker
     plan: free
     dockerfilePath: ./V9/Dockerfile

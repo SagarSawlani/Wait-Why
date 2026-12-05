@@ -127,9 +127,13 @@ Other free options considered: Qwen3-VL (small size, Kaggle/Colab), TimeLens-8B 
   free plan** (512 MB, 0.1 CPU) via `render.yaml` at the repo root (builds `V9/Dockerfile`, binds `$PORT`). V9 was cut
   to about 400 MB peak (`pipeline/frames.py` reads frames as needed; `LOW_MEMORY=1` for x264) and deletes each
   visitor's files on page leave, server stop, or 30 min after output (`TEMP_FILES`). Work is on branch
-  `claude/relaxed-archimedes-64m0dr`. **Live at https://wait-why.onrender.com** (Render service `srv-dbl6lkec6qcc73ai5jk0`, Singapore, free plan,
-  builds `main`, auto-deploy off: deploy by API or dashboard). The first service, why-this-decision.onrender.com
-  (`srv-dbl0ol61egvs7398ejlg`), was replaced on 2026-11-04 to get the new address.
+  `claude/relaxed-archimedes-64m0dr`. **Live at https://wait-why-us.onrender.com** (Render service `srv-dca3gfojo6nc73a3510g`, Oregon, free
+  plan, builds `main`, auto-deploy off). Moved there on 2026-12-05 because Gemini started refusing Render's Singapore
+  region ("User location is not supported"). The old Singapore service `srv-dbl6lkec6qcc73ai5jk0`
+  (wait-why.onrender.com, the link in the submission) runs with `REDIRECT_TO` and forwards there; to roll back, remove
+  `REDIRECT_TO`, set `KEEP_AWAKE_MINUTES=14` on it, redeploy, and suspend the US one. Only one may run awake at a time
+  (750 free hours/month). The first service, why-this-decision.onrender.com, is suspended. The user's demo round is
+  Tue 8 Dec 2026, 11:30 IST.
   Its env vars (`APP_PASSWORD`, `GEMINI_API_KEY`, `TYPESAFE_API_KEY`, `SECRET_KEY`) are set in Render only, never in
   the repo. The user should rotate the keys and the Render API key that were pasted in chat.
 - **V9 is the only version in the working tree (2026-11-04).** V1 to V8 were removed from `main`; their code is in git
