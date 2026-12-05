@@ -28,26 +28,21 @@ flowchart TB
     Books["Official rulebooks<br/>MCC · IFAB · NBA · Tennis"]:::offline
     Gemini["Google Gemini API<br/>vision: find + check moments<br/>text: rule wording, captions"]:::ai
     Jev["TypeSafe Jev API<br/>boxes around people, objects"]:::ai
-    YT["YouTube<br/>library clips"]:::ext
 
     Data -. "downloaded, then uploaded" .-> Fan
-    Fan <== "in: password, clip, sport, decision, match file<br/>out: progress, explained MP4, replay plan" ==> WW
-    Fan -. "Watch preview, embedded" .-> YT
+    Fan <== "in: clip, sport, decision, match file<br/>out: progress, explained MP4, replay plan" ==> WW
     Books -- "parsed once offline into JSON" --> WW
     WW -- "contact sheets, crops, rule text" --> Gemini
     WW -. "frames, if TYPESAFE_API_KEY" .-> Jev
-    WW -. "yt-dlp cut, first use" .-> YT
 ```
 
 | Arrow | What it carries | Required? | Code |
 |---|---|---|---|
-| Fan ⇄ Wait, Why? | **In:** password, clip (an MP4 upload or one of the 19 library clips), sport, decision, optional match file, optional trim start/end. **Out:** stage-by-stage progress, the explained MP4, the replay plan JSON (headline, rule, moments). | yes | `templates/index.html`, `app.py` routes `/run`, `/status`, `/video` |
+| Fan ⇄ Wait, Why? | **In:** a clip (MP4), sport, decision, optional match file, optional trim start/end. **Out:** stage-by-stage progress, the explained MP4, the replay plan JSON (headline, rule, moments). | yes | `templates/index.html`, `app.py` routes `/run`, `/status`, `/video` |
 | Match data → Fan | Cricsheet (cricket), StatsBomb or SoccerNet (football) JSON. **The server never downloads these.** The fan uploads the file, and the app picks one ball/event from it to name the decision and the players. | optional | `sports/cricket/events.py`, `sports/football/events.py` |
 | Rulebooks → Wait, Why? | MCC Laws (2022 + 2026 editions), IFAB 2026/27, NBA 2026-27, Rules of Tennis 2026. Parsed **once, offline** (`python -m sports.<sport>.laws`) into `sports/<sport>/data/laws/<edition>.json`. At run time only the JSON is read. | yes, already in the repo | `sports/*/laws.py`, `pipeline/rules.py` |
 | → Gemini | The only "brain". **Vision:** numbered contact sheets to find each key moment, then zoomed crops to check it. **Text:** rewrites the rule for beginners and writes the captions. | **yes** | every call goes through `pipeline/llm.py: generate` |
 | → Jev (TypeSafe) | Single frames, to get a box around a person or object: for cropping in the zoomed check, and for the ring/arrow/feet marker. Without the key, crops use the full frame and no marker is drawn. | optional (`TYPESAFE_API_KEY`) | `pipeline/verify.py`, `pipeline/spotlight.py` |
-| → YouTube (server) | `yt-dlp` cuts a library clip the first time it is used. Only IDs listed in `library.json` are fetched, never a link from a visitor. | optional (`ALLOW_FETCH`) | `app.py: fetch_clip` |
-| Fan → YouTube | The **Watch** button plays the clip in an embedded `youtube-nocookie.com` player in the fan's own browser. It never goes through the server. | optional | `index.html: togglePlayer` |
 
 ## 0b: Operations
 
@@ -86,9 +81,9 @@ flowchart LR
 |---|---|---|
 | 1 · push | Code goes to `main` on GitHub. | |
 | 2 · deploy | Auto-deploy is **off**. A deploy is started from the Render API or dashboard. Render builds `V9/Dockerfile` (python 3.12-slim + ffmpeg, runs as uid 1000). | `render.yaml`, `V9/Dockerfile` |
-| env vars | Set only in Render, never in the repo: `APP_PASSWORD`, `GEMINI_API_KEY`, `TYPESAFE_API_KEY`, `SECRET_KEY`, limits (`DAILY_JOBS`, `VISITOR_DAILY_JOBS`), model order (`DETECT_MODELS_PASS1/PASS2`, `CHECK_MODELS`), `NOTIFY_URL`, `KEEP_AWAKE_MINUTES`, `REDIRECT_TO`. | `config.py` |
+| env vars | Set only in Render, never in the repo: `GEMINI_API_KEY`, `TYPESAFE_API_KEY`, `SECRET_KEY`, limits (`DAILY_JOBS`, `VISITOR_DAILY_JOBS`), model order (`DETECT_MODELS_PASS1/PASS2`, `CHECK_MODELS`), `NOTIFY_URL`, `KEEP_AWAKE_MINUTES`, `REDIRECT_TO`. | `config.py` |
 | 3 · run | One container, health-checked at `/healthz`. The free plan sleeps after 15 min idle; with `KEEP_AWAKE_MINUTES` the app pings its own `/healthz` to stay up. | `app.py: healthz, keep_awake` |
-| USAGE lines | Every page view, login, run, refusal and result prints one `USAGE {json}` line. The visitor is a random session id, never an address. | `app.py: log_usage` |
+| USAGE lines | Every page view, run, refusal and result prints one `USAGE {json}` line. The visitor is a random session id, never an address. | `app.py: log_usage` |
 | 4 · model calls | Gemini on the free tier, about 20 requests a day for the main vision model. | `config.py` chains |
 | 5 · alert | On a 429 `RESOURCE_EXHAUSTED` from a watched model, one ntfy alert per model per quota day (resets at midnight Pacific, about 13:30 IST). | `pipeline/notify.py` |
 | report | `usage_report.py [days]` pulls the USAGE lines from Render's log API and prints totals. | `V9/usage_report.py` |
