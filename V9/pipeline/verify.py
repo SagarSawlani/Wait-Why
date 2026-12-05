@@ -1,5 +1,5 @@
 """Second layer: checks each detected moment on zoomed crops, then keeps, moves or removes it.
-Each moment gets its chosen frame +-RADIUS, a Jev box per frame, and one enlarged image. All the images
+Each moment gets its chosen frame +-radius (wider when detection read sparser sheets), a Jev box per frame, and one enlarged image. All the images
 go to Gemini in one call. If Jev fails a frame uses the full picture; if Gemini fails nothing changes."""
 import base64, json, os, uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -12,6 +12,8 @@ from pipeline import llm
 from pipeline.frames import Clip
 
 RADIUS = 3
+RADIUS_PER_STEP = 3   # frames either side per frame of detection's sheet spacing: every 2nd frame gives +-6
+MAX_RADIUS = 12       # long clips are read sparser; this caps the Jev calls and the image size
 CELL_W = 640
 COLS = 3
 JEV_URL = "https://api.typesafe.ai/v1/systemone"
@@ -95,9 +97,15 @@ def crop(frame, box):
     return frame[y:y + int(h), x:x + int(w)]
 
 
-def window(centre, count):
+def radius_for(step):
+    """How far either side of a moment to look. Detection only saw every step-th frame, so its answer can be
+    a few cells off; a window that only covers +-3 frames can then never show the real moment."""
+    return min(max(RADIUS, RADIUS_PER_STEP * int(step or 1)), MAX_RADIUS)
+
+
+def window(centre, count, radius=RADIUS):
     """The frame numbers checked around one moment."""
-    return [i for i in range(centre - RADIUS, centre + RADIUS + 1) if 0 <= i < count]
+    return [i for i in range(centre - radius, centre + radius + 1) if 0 <= i < count]
 
 
 def action_image(frames, idx, target, path):
@@ -170,13 +178,14 @@ def verify(clip, decision, event, detections, job_dir, fps):
         return detections
     video = open_clip(clip)
     count = len(video)
+    radius = radius_for(detections.get("step"))
     paths, lines, windows = [], [], {}
     for m in checked:
-        frames = video.read(window(m["frame"], count))   # one moment's few frames at a time
+        frames = video.read(window(m["frame"], count, radius))   # one moment's few frames at a time
         if not frames:
             continue
         path = os.path.join(check_dir, f"{m['key']}.jpg")
-        idx = action_image(frames, window(m["frame"], count), target_for(sport, m["key"]), path)
+        idx = action_image(frames, window(m["frame"], count, radius), target_for(sport, m["key"]), path)
         windows[m["key"]] = idx
         paths.append(path)
         lines.append(f"- image {len(paths)}, {m['key']}: {definitions[m['key']]}. Frames {idx[0]} to {idx[-1]}.")

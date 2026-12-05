@@ -82,3 +82,11 @@ def test_gemini_failure_changes_nothing(tmp_path, monkeypatch):
     detections = {"moments": [moment("release", 10)], "rejected": []}
     event = {"sport": "cricket"}
     assert verify.verify("x", "bowled", event, detections, str(tmp_path), 25) is detections
+
+
+def test_window_grows_with_detection_spacing():
+    assert verify.radius_for(1) == 3
+    assert verify.radius_for(2) == 6
+    assert verify.radius_for(10) == verify.MAX_RADIUS
+    assert verify.window(14, 50, verify.radius_for(2)) == list(range(8, 21))
+    assert verify.window(2, 50, 6) == list(range(0, 9))
