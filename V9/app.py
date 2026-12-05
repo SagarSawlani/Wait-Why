@@ -370,6 +370,15 @@ def nonce():
 
 
 @app.before_request
+def moved():
+    """With REDIRECT_TO set, this server only forwards visitors to the app's new address, keeping the path and query.
+    /healthz still answers here, so the host's health check passes. Runs before every other check."""
+    if config.REDIRECT_TO and request.endpoint != "healthz":
+        return redirect(config.REDIRECT_TO + request.full_path.rstrip("?"), code=302)
+    return None
+
+
+@app.before_request
 def guard():
     g.nonce = secrets.token_urlsafe(16)
     if request.endpoint in ("login", "healthz", "static"):
@@ -571,7 +580,7 @@ def keep_awake(url, minutes, wait=time.sleep):
             print(f"  keep-awake ping failed: {str(e)[:120]}")
 
 
-if config.KEEP_AWAKE_MINUTES > 0 and config.KEEP_AWAKE_URL:
+if config.KEEP_AWAKE_MINUTES > 0 and config.KEEP_AWAKE_URL and not config.REDIRECT_TO:   # a redirect may sleep
     threading.Thread(target=keep_awake, args=(config.KEEP_AWAKE_URL, config.KEEP_AWAKE_MINUTES), daemon=True).start()
 
 if config.TEMP_FILES:   # locally (TEMP_FILES=0 by default) jobs are kept as a record

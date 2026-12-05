@@ -40,6 +40,11 @@ TEMP_MINUTES = 30
 # asks its own public /healthz that often, which counts as a request. No AI call is made. 0 = off (the default).
 KEEP_AWAKE_MINUTES = int(os.environ.get("KEEP_AWAKE_MINUTES", "0") or 0)
 KEEP_AWAKE_URL = os.environ.get("KEEP_AWAKE_URL") or os.environ.get("RENDER_EXTERNAL_URL", "")   # Render sets the latter
+# When the app moves to another server, the old one sets REDIRECT_TO (e.g. https://wait-why-us.onrender.com) and only
+# forwards visitors there, so links already shared keep working. Unset = the normal app.
+REDIRECT_TO = os.environ.get("REDIRECT_TO", "").strip().rstrip("/")
+if REDIRECT_TO and not REDIRECT_TO.startswith("https://"):
+    raise SystemExit("REDIRECT_TO must be an https:// address")
 SELECTED_DIR = os.path.join(ROOT, "selected")   # library clips downloaded for one visitor
 
 CALL_TIMEOUT = 180     # seconds; a Gemini call taking longer counts as a failed attempt. Full-size sheets need the time

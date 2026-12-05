@@ -302,3 +302,21 @@ def test_explanations_are_always_for_beginners(monkeypatch, tmp_path):
             break
         time.sleep(0.05)
     assert seen["level"] == "beginner"
+
+
+def test_redirect_mode_forwards_everything_but_the_health_check(monkeypatch, tmp_path):
+    client = online(monkeypatch, tmp_path)
+    monkeypatch.setattr(config, "REDIRECT_TO", "https://new.example.com")
+    res = client.get("/login")
+    assert res.status_code == 302 and res.headers["Location"] == "https://new.example.com/login"
+    res = client.get("/library/3?x=1")
+    assert res.headers["Location"] == "https://new.example.com/library/3?x=1"
+    res = client.post("/run", data={})
+    assert res.status_code == 302
+    assert client.get("/healthz").get_data(as_text=True) == "ok"
+
+
+def test_without_redirect_the_app_works_as_before(monkeypatch, tmp_path):
+    client = online(monkeypatch, tmp_path)
+    monkeypatch.setattr(config, "REDIRECT_TO", "")
+    assert client.get("/login").status_code == 200
