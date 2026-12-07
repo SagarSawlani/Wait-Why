@@ -92,7 +92,11 @@
 
   .choices { display:grid; gap:6px; }
   .choices.four { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .choices.five { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  /* columns follow the words: Basketball gets more room and F1 less, so no label touches its border */
+  .choices.five { grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,.6fr); }
+  .choices.five .choice span { padding:9px 2px; white-space:nowrap; overflow:hidden; text-overflow:clip; }
+  @media (max-width:380px) { .choices.five { grid-template-columns:repeat(6,minmax(0,1fr)); }
+    .choices.five .choice { grid-column:span 2; } .choices.five .choice:nth-child(n+4) { grid-column:span 3; } }
   .choices.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .choice { position:relative; display:block; }
   .choice input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
@@ -201,7 +205,6 @@
   @media (max-width:480px) {
     .page { padding:0 16px 28px; }
     .choices.four { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .choices.five { grid-template-columns:repeat(3,minmax(0,1fr)); }
   }
   @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
