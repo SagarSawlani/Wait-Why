@@ -9,6 +9,7 @@ import sports
 
 CASES = [("basketball", key) for key in sports.decisions("basketball").DECISIONS]
 CASES += [("tennis", key) for key in sports.decisions("tennis").DECISIONS]
+CASES += [("f1", key) for key in sports.decisions("f1").DECISIONS]
 
 
 def event(sport):
@@ -37,7 +38,7 @@ def test_prompts_build(sport, key):
     assert keys[0] in catalog.plan_prompt(key, event(sport), {"summary": "s"}, [{"key": keys[0], "label": "L"}])
 
 
-@pytest.mark.parametrize("sport", ["basketball", "tennis"])
+@pytest.mark.parametrize("sport", ["basketball", "tennis", "f1"])
 def test_every_section_id_can_be_cited_and_checked(sport):
     catalog = sports.decisions(sport)
     book = rules.load_laws(rules.edition_for("", sport), sport)
@@ -117,3 +118,25 @@ def test_basketball_job_needs_a_decision():
     reply = web_app.app.test_client().post("/run", data={"video": (io.BytesIO(b"x"), "a.mp4"), "sport": "basketball"},
                                            content_type="multipart/form-data")
     assert reply.status_code == 400
+
+
+def test_f1_book_keeps_the_fia_numbering():
+    book = rules.load_laws("f1_sporting_2026", "f1")
+    assert list(book["B1.8"]["sections"])[-1] == "B1.8.9" and "white lines" in book["B1.8"]["sections"]["B1.8.6"]
+    assert "B5.11.1" in book["B5.11"]["sections"] and "B1.6.2" in book["B1.6"]["sections"]
+    assert not any("Formula 1 Regulations - Section B" in t for a in book.values() for t in a["sections"].values())
+    assert sports.decisions("f1").cite("B1.8.6") == "Article B1.8.6"
+
+
+def test_f1_is_on_the_page():
+    web_app.config.APP_PASSWORD = ""
+    page = web_app.app.test_client().get("/").get_data(as_text=True)
+    assert 'value="f1"' in page and ">F1<" in page and "Track limits" in page
+
+
+def test_citations_match_whole_section_ids():
+    assert rules.cited_id("Article B1.8.6", {"B1.8.6", "B1.8.5"}) == "B1.8.6"
+    assert rules.cited_id("[B5.11.1]", {"B5.11.1"}) == "B5.11.1"
+    assert rules.cited_id("Law 32.1.1", {"32.1"}) == "32.1"
+    assert rules.cited_id("32.10", {"32.1"}) is None
+    assert rules.cited_id("B1.8.6", {"B1.8.5"}) is None

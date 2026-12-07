@@ -66,7 +66,8 @@ Return only JSON in the requested shape."""
     def rule_prompt(decision, level, sections):
         d = decisions[decision]
         text = "\n\n".join(f"[{s['id']}]\n{s['text']}" for s in sections)
-        return f"""Decision: {d['label']}
+        focus = f"\nFocus only on: {d['rule_focus']}" if d.get("rule_focus") else ""
+        return f"""Decision: {d['label']}{focus}
 Reader: {levels[level]}
 
 Official text:

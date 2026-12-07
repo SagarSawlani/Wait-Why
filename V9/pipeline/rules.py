@@ -49,12 +49,23 @@ def check_reply(data, sections):
     cites = data.get("citations")
     if not cites or not isinstance(cites, list):
         raise ValueError("reply has no citations")
+    found = []
     for c in cites:
-        # models may write [32.1], Law 32.1 or the sub-clause 32.1.1, which all mean section 32.1
-        found = re.search(r"\d{1,2}\.\d{1,2}", str(c))
-        if not found or found.group() not in ids:
+        sid = cited_id(str(c), ids)
+        if sid is None:
             raise ValueError(f"citation {c} is not in the retrieved text")
-    data["citations"] = sorted({re.search(r"\d{1,2}\.\d{1,2}", str(c)).group() for c in cites})
+        found.append(sid)
+    data["citations"] = sorted(set(found))
+
+
+def cited_id(text, ids):
+    """The retrieved section a citation means, or None. Models may write [32.1], Law 32.1 or the sub-clause
+    32.1.1, which all mean section 32.1; ids like the FIA's B1.8.6 are matched whole, longest first."""
+    for sid in sorted(ids, key=len, reverse=True):
+        if re.search(rf"(?<![\w.]){re.escape(sid)}(?!\d)", text):
+            return sid
+    plain = re.search(r"\d{1,2}\.\d{1,2}", text)
+    return plain.group() if plain and plain.group() in ids else None
 
 
 def official_fallback(decision, sections, sport="cricket"):

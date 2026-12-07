@@ -1,0 +1,14 @@
+{
+ "title": "Unsafe Driving",
+ "summary": "Drivers must not go too slow or drive in a way that is dangerous.",
+ "conditions": [
+  "Driver moved erratically or too slowly",
+  "Driving style is potentially dangerous"
+ ],
+ "citations": [
+  "B1.8.5"
+ ],
+ "source": "gemini-3.1-flash-lite",
+ "edition": "f1_sporting_2026",
+ "level": "beginner"
+}

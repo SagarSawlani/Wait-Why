@@ -1,0 +1,15 @@
+{
+ "title": "Safety Car Overtaking Rules",
+ "summary": "You cannot pass other cars while the Safety Car is on track.",
+ "conditions": [
+  "No passing is allowed on track",
+  "Stay in a queue behind the leader",
+  "Wait for the green light or pit exceptions"
+ ],
+ "citations": [
+  "B5.13.2"
+ ],
+ "source": "gemini-3.1-flash-lite",
+ "edition": "f1_sporting_2026",
+ "level": "beginner"
+}

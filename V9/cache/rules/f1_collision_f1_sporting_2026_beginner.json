@@ -1,0 +1,14 @@
+{
+ "title": "Causing a collision",
+ "summary": "A driver gets penalized if they are mostly to blame for a crash.",
+ "conditions": [
+  "Driver is mostly at fault",
+  "Stewards decide a penalty is needed"
+ ],
+ "citations": [
+  "B1.9.3"
+ ],
+ "source": "gemini-3.1-flash-lite",
+ "edition": "f1_sporting_2026",
+ "level": "beginner"
+}

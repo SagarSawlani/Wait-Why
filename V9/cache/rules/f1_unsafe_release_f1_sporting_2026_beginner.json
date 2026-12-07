@@ -1,0 +1,15 @@
+{
+ "title": "Unsafe Pit Lane Release",
+ "summary": "A car was released from its stop when it was not safe to go.",
+ "conditions": [
+  "Endangers people in the pit lane",
+  "Risk of hitting or damaging other cars",
+  "Car released in an unsafe condition"
+ ],
+ "citations": [
+  "B1.6.2"
+ ],
+ "source": "gemini-3.1-flash-lite",
+ "edition": "f1_sporting_2026",
+ "level": "beginner"
+}

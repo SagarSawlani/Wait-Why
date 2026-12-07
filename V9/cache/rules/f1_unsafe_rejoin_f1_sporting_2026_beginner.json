@@ -1,0 +1,14 @@
+{
+ "title": "Unsafe Rejoin",
+ "summary": "A driver must always wait for a clear path before driving back onto the track.",
+ "conditions": [
+  "Car has left the track",
+  "Rejoin when it is safe"
+ ],
+ "citations": [
+  "B1.8.6"
+ ],
+ "source": "gemini-3.1-flash-lite",
+ "edition": "f1_sporting_2026",
+ "level": "beginner"
+}

@@ -1,0 +1,14 @@
+{
+ "title": "False Start",
+ "summary": "A driver moved too early at the race start, which is against the rules.",
+ "conditions": [
+  "Stay still after the third red light",
+  "Keep tires inside the grid lines"
+ ],
+ "citations": [
+  "B5.11.1"
+ ],
+ "source": "gemini-3.1-flash-lite",
+ "edition": "f1_sporting_2026",
+ "level": "beginner"
+}

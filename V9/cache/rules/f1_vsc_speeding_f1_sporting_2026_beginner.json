@@ -1,0 +1,14 @@
+{
+ "title": "VSC Speeding Penalty",
+ "summary": "The driver went faster than the allowed speed limit during the VSC.",
+ "conditions": [
+  "VSC is active",
+  "Must stay above the minimum time"
+ ],
+ "citations": [
+  "B5.12.2"
+ ],
+ "source": "gemini-3.1-flash-lite",
+ "edition": "f1_sporting_2026",
+ "level": "beginner"
+}

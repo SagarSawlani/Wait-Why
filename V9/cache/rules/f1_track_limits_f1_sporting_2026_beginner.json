@@ -1,0 +1,15 @@
+{
+ "title": "Track Limits Explained",
+ "summary": "You must keep part of your car touching the track or white lines.",
+ "conditions": [
+  "No part of car touches track",
+  "White lines count as track",
+  "Kerbs do not count as track"
+ ],
+ "citations": [
+  "B1.8.6"
+ ],
+ "source": "gemini-3.1-flash-lite",
+ "edition": "f1_sporting_2026",
+ "level": "beginner"
+}

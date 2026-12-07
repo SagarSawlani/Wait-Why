@@ -1,0 +1,14 @@
+{
+ "title": "Speeding in the Pit Lane",
+ "summary": "Drivers must stay under the speed limit in the pit lane.",
+ "conditions": [
+  "Car is in the pit lane",
+  "Car goes over the speed limit"
+ ],
+ "citations": [
+  "B1.6.3"
+ ],
+ "source": "gemini-3.1-flash-lite",
+ "edition": "f1_sporting_2026",
+ "level": "beginner"
+}
