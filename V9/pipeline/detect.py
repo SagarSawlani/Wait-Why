@@ -97,7 +97,8 @@ def validate(decision, merged, frame_count, sport="cricket"):
     for key, (source, offset) in d.get("derived", {}).items():
         base = next((m for m in kept if m["key"] == source), None)
         if base and 0 <= base["frame"] + offset < frame_count:
-            kept.append({"key": key, "label": key.replace("_", " ").capitalize(), "derived": True,
+            label, plain = d.get("derived_text", {}).get(key, (key.replace("_", " ").capitalize(), ""))
+            kept.append({"key": key, "label": label, "plain": plain, "derived": True,
                          "frame": base["frame"] + offset, "confidence": base["confidence"],
                          "evidence": f"Worked out from {source}."})
     return sorted(kept, key=lambda m: m["frame"]), rejected

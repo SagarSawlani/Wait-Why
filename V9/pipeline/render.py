@@ -228,9 +228,12 @@ def render(clip, plan, meta, out_path):
         cap.release()
         if not index:
             raise ValueError("could not read the clip for rendering")
-        points = [f"{s['title']}: {s['caption']}" for s in steps]
+        points = [f"{s['title']}: {s['caption']}" if s["caption"] else s["title"] for s in steps]
         # limits are instructions for the caption LLM, so they never go on screen
-        write(card(width, height, plan["headline"], rule["title"], points[:5], "AI-generated explanation"), held_frames(5))
+        subtitle = rule["summary"] if rule["title"].strip().lower() == plan["headline"].strip().lower() else rule["title"]
+        footer = ("Rule summary by AI; captions are plain labels (the AI was busy)" if plan.get("caption_source") == "plain labels"
+                  else "AI-generated explanation")
+        write(card(width, height, plan["headline"], subtitle, points[:5], footer), held_frames(5))
         writer.stdin.close()
         err = writer.stderr.read().decode(errors="replace")
         if writer.wait():

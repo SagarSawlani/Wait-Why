@@ -558,3 +558,20 @@ def test_frames_keep_their_size_unless_a_width_is_set(tmp_path):
     from pipeline.frames import Clip
     assert Clip(src, None).read([0])[0].shape[:2] == (180, 320)
     assert Clip(src, 160).read([0])[0].shape[:2] == (90, 160)
+
+
+def test_plain_captions_never_show_frame_numbers_or_internal_notes(monkeypatch):
+    def fail(*a):
+        raise RuntimeError("busy")
+    monkeypatch.setattr(llm, "_call", fail)
+    merged = {"release": {"frame": 25, "confidence": 0.95, "evidence": "The ball is visibly out of the bowler's hand in frame 25."},
+              "stumps_hit": {"frame": 51, "confidence": 0.95, "evidence": "The ball hits the stumps (frames 50-51)."},
+              "bails_off": {"frame": 52, "confidence": 0.95, "evidence": "Compared cell 4 on sheet 2 with stumps_hit."}}
+    kept, _ = detect.validate("bowled", merged, 450)
+    steps = plan.build("bowled", events.from_form("bowled"), RULE, {"moments": kept}, 25)["steps"]
+    by = {s["moment"]: s for s in steps}
+    assert by["release"]["caption"] == "The ball is visibly out of the bowler's hand."
+    assert by["stumps_hit"]["caption"] == "The ball hits the stumps."
+    assert by["bat_miss"]["title"] == "Ball passes the bat" and "stumps_hit" not in by["bat_miss"]["caption"]
+    assert by["bails_off"]["caption"] == ""   # internal note: title only
+    assert not any("frame" in s["caption"].lower() for s in steps)

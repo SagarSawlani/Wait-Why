@@ -29,6 +29,7 @@ DECISIONS = {
                     ("stumps_hit", "Ball hits the stumps", "the first frame in which the ball reaches or touches the stumps at the batter's end"),
                     ("bails_off", "Bails fly", "the first frame in which the stumps are visibly disturbed or a bail is in the air")],
         "derived": {"bat_miss": ("stumps_hit", -1)},
+        "derived_text": {"bat_miss": ("Ball passes the bat", "The ball gets past the bat on its way to the stumps.")},
         "watch": "The batter may hide the stumps at impact. Use the first frame with the ball at the stumps, not the frame where the bail is first seen.",
         "limits": "The ball may have touched the bat or body first, so describe bat_miss as the ball passing the bat, never as a clean miss.",
     },

@@ -1,4 +1,5 @@
 """Builds the replay plan. The LLM writes the words; frames only ever come from the detections."""
+import re
 import sports
 from config import TEXT_CHAIN
 from pipeline import llm
@@ -7,6 +8,22 @@ from pipeline import llm
 def check_reply(data):
     if not isinstance(data.get("steps"), list):
         raise ValueError("reply has no steps")
+
+
+FRAME_TALK = re.compile(r"\s*\(?\b(?:(?:in|at|on|by|from|around|of)\s+)?(?:the\s+)?(?:frames?|cells?)\s*#?\d+(?:\s*(?:-|to|and|or)\s*\d+)*\)?", re.I)
+INTERNAL = re.compile(r"\b(frames?|cells?|sheets?|worked out)\b|_", re.I)
+
+
+def plain_caption(m):
+    """The fan-facing caption when no model wrote one: a fixed sentence for derived moments, else the
+    detector's own note with frame numbers removed, else nothing (the title alone is shown)."""
+    if m.get("plain"):
+        return m["plain"]
+    text = FRAME_TALK.sub("", str(m.get("evidence") or "")).strip()
+    text = re.sub(r"\s+([.,;:])", r"\1", text)
+    if not text or INTERNAL.search(text) or len(text) > 140:
+        return ""
+    return text[0].upper() + text[1:]
 
 
 def merge_steps(data, moments, fixed=None):
@@ -19,7 +36,7 @@ def merge_steps(data, moments, fixed=None):
         s = written.get(m["key"], {})
         steps.append({"moment": m["key"], "frame": m["frame"], "timestamp": m.get("timestamp"),
                       "title": str(s.get("title") or m["label"]),
-                      "caption": fixed.get(m["key"]) or str(s.get("caption") or m.get("evidence") or m["label"]),
+                      "caption": fixed.get(m["key"]) or str(s.get("caption") or plain_caption(m)),
                       "evidence": m.get("evidence", ""), "highlight": None})   # filled by pipeline/spotlight.py
     return steps
 
