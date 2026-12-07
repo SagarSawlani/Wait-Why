@@ -10,7 +10,9 @@ UMPIRE = ("feet", "the umpire")
 FIELDER = ("feet", "the fielder nearest the ball")
 
 MARKS = {
-    "release": [("ring", "the small cricket ball just released from the bowler's hand"), BOWLER],
+    # ball first; if Jev can't find it, an arrow at the raised arm and hand (where the ball leaves); then the feet
+    "release": [("ring", "the small cricket ball just released from the bowler's hand"),
+                ("arrow", "the bowler's raised bowling arm and hand"), BOWLER],
     "ball_pitches": [BALL, BATTER],
     "ball_hits_pad": [BALL, BATTER],
     "ball_at_batter": [BALL, BATTER],

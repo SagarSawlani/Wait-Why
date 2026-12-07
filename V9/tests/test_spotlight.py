@@ -81,3 +81,24 @@ def test_each_shape_draws_without_changing_the_source(shape, box):
     frame = np.zeros((360, 640, 3), np.uint8)
     drawn = render.marker(frame, {"shape": shape, "box": box})
     assert frame.sum() == 0 and drawn.sum() > 0
+
+
+def test_release_marker_order_is_ring_then_arm_arrow_then_feet(monkeypatch):
+    from sports.cricket.marks import MARKS
+    options = MARKS["release"]
+    assert [shape for shape, *_ in options] == ["ring", "arrow", "feet"]
+    small = {"top": 0.50, "bottom": 0.53, "left": 0.40, "right": 0.42}
+    arm = {"top": 0.56, "bottom": 0.67, "left": 0.40, "right": 0.46}
+    person = {"top": 0.60, "bottom": 0.99, "left": 0.38, "right": 0.49}
+
+    def answers(scores):
+        boxes = {"ring": small, "arrow": arm, "feet": person}
+        by_target = {target: (boxes[shape], scores[shape]) for shape, target, *_ in options}
+        monkeypatch.setattr(spotlight, "ask", lambda frame, target: by_target[target])
+
+    answers({"ring": 0.8, "arrow": 0.9, "feet": 0.9})
+    assert spotlight.choose(None, options)[0]["shape"] == "ring"
+    answers({"ring": 0.13, "arrow": 0.74, "feet": 0.9})
+    assert spotlight.choose(None, options)[0]["shape"] == "arrow"
+    answers({"ring": 0.1, "arrow": 0.12, "feet": 0.9})
+    assert spotlight.choose(None, options)[0]["shape"] == "feet"
