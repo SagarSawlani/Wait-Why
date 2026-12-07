@@ -220,6 +220,7 @@ A live version would replace this step with a live feed writing the same event J
 | Football | IFAB Laws of the Game | StatsBomb, optional |
 | Basketball | NBA Official Playing Rules 2026-27 | None yet: choose the decision on the page |
 | Tennis | Rules of Tennis 2026, from Tennis Canada's Rules of the Court | None yet: choose the decision on the page |
+| Formula 1 | FIA 2026 F1 Sporting Regulations, Section B, Issue 09 (fia.com) | None yet: choose the decision on the page |
 
 To add a sport, add `sports/<sport>/` with `decisions.py`, `events.py`, `laws.py` and its parsed rulebook, then add it
 to `SPORTS` in `app.py` and to the list on the page. `sports/shared.py` gives a new sport its prompts.

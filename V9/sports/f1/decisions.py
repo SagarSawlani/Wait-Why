@@ -20,7 +20,7 @@ DECISIONS = {
                     ("contact", "Cars touch", "the first frame in which the two cars visibly touch, for example a wheel hitting another car or a front wing hitting a rear tyre"),
                     ("aftermath", "The result", "the first frame showing what the contact caused: a car spinning, leaving the track, losing parts or stopping"),
                     GRAPHIC],
-        "watch": "Broadcasts show the incident live, then in replays from other cameras. Use the live shot first, and a replay only if the live shot does not show the contact.",
+        "watch": "Broadcasts show the incident live, then in replays from other cameras. Use the live shot first, and a replay only if the live shot does not show the contact. For cars_close, use the cell where the two cars are large and close together just before they touch, not an earlier wide shot.",
         "limits": JUDGEMENT + " A collision on its own is not a penalty: one driver must be wholly or mostly to blame.",
     },
     "track_limits": {
@@ -39,10 +39,11 @@ DECISIONS = {
         "laws": [("B1.8", "drivers must make every reasonable effort to use the track"), *PENALTIES],
         "moments": [("cars_close", "The battle", "the first frame in which the two cars fighting for position are close together going into the corner"),
                     ("off_track", "Car leaves the track", "the first frame in which the car that is penalised has all four wheels off the track, past the white line, or cuts the corner"),
-                    ("rejoin", "Car rejoins ahead", "the first frame in which that car is back on the track, showing whether it is now ahead"),
+                    ("rejoin", "Car rejoins", "the first frame in which that car is back on the track"),
                     GRAPHIC],
-        "watch": "Overtakes around the outside or cutting a chicane are typical. Use the live shot or the clearest replay.",
-        "limits": "A driver may leave the track for a good reason, for example to avoid a crash. " + JUDGEMENT,
+        "rule_focus": "leaving the track is only an offence here when the driver gains a lasting advantage from it, such as a position. It is not about speed.",
+        "watch": "Overtakes around the outside or cutting a chicane are typical. Use the live shot or the clearest replay. For cars_close, use the cell where the two cars are large and side by side at the corner where the car goes off, not an earlier wide shot of a different corner.",
+        "limits": "A driver may leave the track for a good reason, for example to avoid a crash. Never say which car is ahead, or who gained, unless a frame clearly shows it. " + JUDGEMENT,
     },
     "unsafe_rejoin": {
         "label": "Unsafe rejoin", "group": "racing", "signal": "a race control message or graphic: under investigation or a time penalty",

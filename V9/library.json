@@ -98,5 +98,17 @@
     "youtube": "0nD3GTple7w", "start": 0, "end": 82,
     "sport": "tennis", "decision": "ball_hits_player",
     "description": "Australian Open 2026: Djokovic concedes the point, admitting the ball touched him"
+  },
+  {
+    "youtube": "Vyk_6bNm7lo", "start": 127, "end": 140,
+    "sport": "f1", "decision": "leaving_track_advantage",
+    "description": "Las Vegas, lap 12: a Ferrari runs wide over the kerb at Turn 9 while fighting a McLaren",
+    "file": "f1/vegas_lap12_turn9.mp4"
+  },
+  {
+    "youtube": "gYVEQWkpIMA", "start": 87, "end": 103,
+    "sport": "f1", "decision": "collision",
+    "description": "Abu Dhabi, lap 1: contact ahead of Lawson's onboard camera sends a car spinning",
+    "file": "f1/abu_dhabi_lap1_contact.mp4"
   }
 ]

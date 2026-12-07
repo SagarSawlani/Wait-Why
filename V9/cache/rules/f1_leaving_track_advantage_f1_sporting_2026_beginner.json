@@ -1,9 +1,9 @@
 {
- "title": "Leaving the track",
- "summary": "Drivers cannot leave the white track lines to get a faster speed.",
+ "title": "Leaving the Track",
+ "summary": "Drivers cannot leave the race track to gain a lasting advantage like a position.",
  "conditions": [
-  "No part of the car touches the track",
-  "Driver gained a lasting advantage"
+  "Car fully left the track",
+  "Gained a lasting advantage"
  ],
  "citations": [
   "B1.8.6"

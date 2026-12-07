@@ -102,7 +102,7 @@ Moments found, in order:
 
 Write one step per moment. Link each caption to the rule where you can.
 Return only JSON:
-{{"headline": "the decision in under 8 words",
+{{"headline": "the decision as a complete phrase in under 8 words, never cut off mid-phrase",
  "steps": [{{"moment": "moment key", "title": "2 to 4 words", "caption": "under 16 words"}}]}}"""
 
     return detect_system, levels, rule_system, plan_system, detect_prompt, rule_prompt, plan_prompt

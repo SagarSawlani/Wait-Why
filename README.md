@@ -8,8 +8,8 @@ returns a short video that explains it for a beginner:
 2. **The moment again at half speed**, pausing at each key point (ball released, ball hits the pad, umpire signals),
    with a caption saying what happens and a marker on the action.
 
-It works for **cricket, football, basketball and tennis**: 75 decisions in all, from LBW and no balls to offside,
-charging, foot faults and electronic line calls.
+It works for **cricket, football, basketball, tennis and Formula 1**: 85 decisions in all, from LBW and no balls to
+offside, charging, foot faults, electronic line calls and F1 track limits and collisions.
 
 ---
 
@@ -38,7 +38,7 @@ they lose trust in it.
 ## How a fan uses it
 
 1. Open the app and log in.
-2. **Add the clip:** upload an MP4, or press **Select from here** and pick one of 19 ready clips. Each clip can be
+2. **Add the clip:** upload an MP4, or press **Select from here** and pick one of 21 ready clips. Each clip can be
    previewed with **Watch** before choosing.
 3. **Sport** and **decision:** pick the sport and the call (or, for cricket and football, let the match data name it).
 4. Press **Explain this decision** and keep the page open. Progress shows stage by stage.
@@ -115,6 +115,7 @@ A busy or out-of-quota model moves the step to the next one, so a run doesn't fa
 | Football | IFAB Laws of the Game 2026/27 | 16 | Goal, offside, penalty, handball, second yellow, VAR check |
 | Basketball | NBA Official Playing Rules 2026-27 | 21 | Traveling, goaltending, charging, blocking foul, shot clock |
 | Tennis | Rules of Tennis 2026 | 14 | Service fault, foot fault, ball out, electronic line review |
+| Formula 1 | FIA 2026 F1 Sporting Regulations | 10 | Causing a collision, track limits, leaving the track and gaining an advantage, false start, unsafe release |
 
 Match data is optional: Cricsheet for cricket, StatsBomb or SoccerNet for football. Adding a sport means adding a
 folder under `V9/sports/` with its decisions, rulebook and prompts; the rest of the system is unchanged.
@@ -129,8 +130,8 @@ folder under `V9/sports/` with its decisions, rulebook and prompts; the rest of 
 | `V9/app.py` | Web app: login, limits, upload checks, jobs, temporary files, usage lines, keep-awake |
 | `V9/pipeline/` | The eight stages above, plus `frames.py` (reads frames as needed) and `notify.py` (quota alert) |
 | `V9/sports/<sport>/` | Per sport: decisions and prompts, event adapters, rulebook (original PDF + parsed sections), marker targets |
-| `V9/clips/` | The 19 library clips packed with the app |
-| `V9/tests/` | 418 unit tests (no real clips, no AI calls) |
+| `V9/clips/` | The 21 library clips packed with the app |
+| `V9/tests/` | 446 unit tests (no real clips, no AI calls) |
 | [`render.yaml`](render.yaml) | Deploys `V9/` to Render's free plan |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | The original design the build followed |
 | `videos/` | Source clips used while developing |
@@ -168,7 +169,7 @@ Today a large vision model (Gemini) finds the key moments. It works, but it depe
 busy servers, and is weakest on small things like the ball or a bail. A model trained for this one job would be
 faster, cheaper and could run without an outside service.
 
-1. **Collect clips of decisions** across the four sports, matched to match data (Cricsheet, StatsBomb) so each clip
+1. **Collect clips of decisions** across the five sports, matched to match data (Cricsheet, StatsBomb) so each clip
    already knows its decision, players and time.
 2. **Annotate them:** for each clip, the frame of every key moment (release, ball pitches, ball hits pad, stumps hit,
    flag raised, umpire's signal) and boxes for the objects that matter (ball, stumps, bails, players, officials). The
